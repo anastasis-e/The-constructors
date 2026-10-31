@@ -14,6 +14,6 @@ public class Elevator {
     public static void main(String[] args) {
         Elevator elevator = new Elevator();
         elevator.moveTo(3);
-        System.out.println("Hey")
+        System.out.println("Hey");
     }
 }

@@ -1,8 +1,8 @@
-#Central Controller
+# Central Controller
 
 Subsystem of the elevator system 
 
-##Responsibility
+## Responsibility
 The "brain" of the system:
 - receives passenger requests from the user terminals
 - decides which elevator serves each request

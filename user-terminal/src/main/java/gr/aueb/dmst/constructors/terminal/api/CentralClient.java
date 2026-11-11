@@ -1,4 +1,4 @@
-package gr.aueb.dmst.constructors.api;
+package gr.aueb.dmst.constructors.terminal.api;
 
 import java.io.IOException;
 import java.net.URI;

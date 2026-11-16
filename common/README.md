@@ -5,7 +5,7 @@
 
 Τα ονόματα των πεδίων ορίζουν το JSON που ανταλλάσσουν τα υποσυστήματα (και οι Debuggers),
 οπότε πρέπει να ταιριάζουν **ακριβώς** με το [`docs/interfaces.md`](../docs/interfaces.md).
-Κάθε αλλαγή εδώ γίνεται με pull request και έγκριση της υπεύθυνης των διεπαφών.
+Κάθε αλλαγή εδώ ελέγχεται από την υπεύθυνη των διεπαφών.
 
 ## Περιεχόμενα
 
@@ -16,7 +16,7 @@ Package: `gr.aueb.dmst.constructors.common`
 | `Direction` | enum | `UP`, `DOWN`, `NONE` |
 | `DoorStatus` | enum | `OPEN`, `CLOSED` |
 | `ElevatorStatus` | enum | `IDLE`, `MOVING`, `OUT_OF_SERVICE` |
-| `ElevatorEventType` | enum | `ARRIVED`, `DOORS_OPENED`, `DOORS_CLOSED`, `PASSENGER_BOARDED`, `PASSENGER_ALIGHTED` |
+| `ElevatorEventType` | enum | `ARRIVED`, `DOORS_OPENED`, `DOORS_CLOSED`, `PASSENGER_ENTERED`, `PASSENGER_EXITED` |
 | `ElevatorInfo` | record | Κατάσταση ανελκυστήρα: γράμμα, όροφος, κατεύθυνση, κατάσταση, πόρτα, επόμενες στάσεις |
 | `ElevatorRequest` | record | Αίτημα επιβάτη: από όροφο, προς όροφο |
 | `DispatchRequest` | record | Εντολή κεντρικού προς ανελκυστήρα: αίτημα, όροφος παραλαβής, όροφος προορισμού |
@@ -52,7 +52,7 @@ Package: `gr.aueb.dmst.constructors.common`
 
 `ElevatorEvent` (ανελκυστήρας → αξιολόγηση):
 ```json
-{"elevatorId":"A","type":"PASSENGER_BOARDED","floor":3,"requestId":"r-42","timestamp":"2026-11-25T10:15:30Z"}
+{"elevatorId":"A","type":"PASSENGER_ENTERED","floor":3,"requestId":"r-42","timestamp":"2026-11-25T10:15:30Z"}
 ```
 
 ## Κανόνες

@@ -7,7 +7,7 @@ public enum ElevatorEventType {
     DOORS_OPENED,
     DOORS_CLOSED,
     /** The passenger of a request entered the elevator. */
-    PASSENGER_BOARDED,
+    PASSENGER_ENTERED,
     /** The passenger of a request left the elevator at the destination. */
     PASSENGER_EXITED
 }

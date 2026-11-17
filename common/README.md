@@ -32,12 +32,12 @@ Package: `gr.aueb.dmst.constructors.common`
 
 `ElevatorRequest` (τερματικό → κεντρικό):
 ```json
-{"fromFloor":3,"toFloor":8}
+{"sourceFloor":3,"destinationFloor":8}
 ```
 
 `DispatchResponse` (κεντρικό → τερματικό):
 ```json
-{"requestId":"r-42","elevatorId":"C"}
+{"requestId":"r-42","assignedElevator":"C"}
 ```
 
 `DispatchRequest` (κεντρικό → ανελκυστήρας):

@@ -9,7 +9,6 @@ import java.io.ByteArrayOutputStream;import java.io.PrintStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
 class RequestInputTest {
 
     @Test
@@ -80,7 +79,7 @@ void floorDisplayShowsErrorMessage() {
     ByteArrayOutputStream output = new ByteArrayOutputStream();
     FloorDisplay display = new FloorDisplay(new PrintStream(output));
     display.showError("Connection failed");
-    assertEquals("Error: Connection failed" + System.lineSeparator(), output.toString())
+    assertEquals("Error: Connection failed" + System.lineSeparator(), output.toString());
 }
 }
 

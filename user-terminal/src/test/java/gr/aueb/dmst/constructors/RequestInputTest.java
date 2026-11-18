@@ -4,6 +4,8 @@ import gr.aueb.dmst.constructors.ui.RequestInput;
 import org.junit.jupiter.api.Test;
 
 import java.util.Scanner;
+import gr.aueb.dmst.constructors.ui.FloorDisplay;
+import java.io.ByteArrayOutputStream;import java.io.PrintStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -73,5 +75,13 @@ void returnsNullWhenInputEnds() {
 
     assertNull(result);
 }
+@Test 
+void floorDisplayShowsErrorMessage() {
+    ByteArrayOutputStream output = new ByteArrayOutputStream();
+    FloorDisplay display = new FloorDisplay(new PrintStream(output));
+    display.showError("Connection failed");
+    assertEquals("Error: Connection failed" + System.lineSeparator(), output.toString())
 }
+}
+
 

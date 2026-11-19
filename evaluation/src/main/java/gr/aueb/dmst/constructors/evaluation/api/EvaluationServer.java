@@ -26,7 +26,7 @@ public class EvaluationServer {
     public void start() throws IOException {
         server = HttpServer.create(new InetSocketAddress(port), 0);
 
-        server.createContext("/events", new HttpHandler() {
+        server.createContext("/api/v1/events", new HttpHandler() {
             @Override
             public void handle(HttpExchange exchange) throws IOException {
                 if (!exchange.getRequestMethod().equals("POST")) {

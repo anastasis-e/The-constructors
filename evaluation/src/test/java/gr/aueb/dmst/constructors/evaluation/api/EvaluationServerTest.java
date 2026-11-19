@@ -5,7 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import gr.aueb.dmst.constructors.common.ElevatorEvent;
+import gr.aueb.dmst.constructors.common.ElevatorEventType;
 import gr.aueb.dmst.constructors.common.Json;
+import java.time.Instant;
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -42,8 +44,8 @@ class EvaluationServerTest {
     @Test
     void postValidEventReturnsOkAndStoresEvent()
             throws IOException, InterruptedException {
-        // Προσαρμοσε τα ορισματα του ElevatorEvent με βαση την κλαση στο common
-        ElevatorEvent event = new ElevatorEvent(/* parameters here */);
+    
+        ElevatorEvent event = new ElevatorEvent("A", ElevatorEventType.ARRIVED, 3, null, Instant.parse("2026-11-25T10:15:30Z"));
         String jsonBody = Json.toJson(event);
 
         HttpRequest request = HttpRequest.newBuilder()

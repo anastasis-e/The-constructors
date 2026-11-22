@@ -12,8 +12,8 @@ import org.junit.jupiter.api.Test;
 class ElevatorRegistrationTest {
 
     // The start-up state of elevator A: floor 0, not moving, doors closed, no stops.
-    private static final ElevatorInfo STATUS_A = new ElevatorInfo("A", 0, Direction.NONE,
-            ElevatorStatus.IDLE, DoorStatus.CLOSED, List.of());
+    private static final ElevatorInfo STATUS_A = new ElevatorInfo("A", 0, 0,
+            Direction.NONE, DoorStatus.CLOSED, List.of(), ElevatorStatus.IDLE);
 
     private static final URI URL_A = URI.create("http://localhost:8101");
 

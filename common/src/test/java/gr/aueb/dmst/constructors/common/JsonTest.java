@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 
 /**
  * Checks that every message turns into the JSON written in docs/interfaces.md
- * and back into the same object, and that bad JSON is rejected.
+ * and back into the same object and that bad JSON is rejected.
  */
 class JsonTest {
 
@@ -25,14 +25,17 @@ class JsonTest {
         assertEquals(request, Json.fromJson(json, ElevatorRequest.class));
     }
 
-    // The state of an elevator: enums are written as text, the stops as a list.
+    // The state of an elevator: the field names are those of docs/interfaces.md,
+    // enums are written as text and the stops as a list.
     @Test
     void elevatorInfoRoundTrip() {
-        ElevatorInfo info = new ElevatorInfo("C", 4, Direction.DOWN,
-                ElevatorStatus.MOVING, DoorStatus.CLOSED, List.of(2, 0));
+        ElevatorInfo info = new ElevatorInfo("C", 4, 2, Direction.DOWN,
+                DoorStatus.CLOSED, List.of(2, 0), ElevatorStatus.MOVING);
 
         String json = Json.toJson(info);
 
+        assertTrue(json.contains("\"targetFloor\":2"), json);
+        assertTrue(json.contains("\"doorState\":\"CLOSED\""), json);
         assertTrue(json.contains("\"direction\":\"DOWN\""), json);
         assertTrue(json.contains("\"nextStops\":[2,0]"), json);
         assertEquals(info, Json.fromJson(json, ElevatorInfo.class));

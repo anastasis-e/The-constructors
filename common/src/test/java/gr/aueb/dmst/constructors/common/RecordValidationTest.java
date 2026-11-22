@@ -50,11 +50,22 @@ class RecordValidationTest {
     @Test
     void elevatorInfoRejectsMissingFields() {
         // Missing direction
-        assertThrows(NullPointerException.class, () -> new ElevatorInfo("A", 0, null,
-                ElevatorStatus.IDLE, DoorStatus.CLOSED, List.of()));
+        assertThrows(NullPointerException.class, () -> new ElevatorInfo("A", 0, 0,
+                null, DoorStatus.CLOSED, List.of(), ElevatorStatus.IDLE));
         // Lowercase letter is not a valid elevator id
-        assertThrows(IllegalArgumentException.class, () -> new ElevatorInfo("a", 0,
-                Direction.NONE, ElevatorStatus.IDLE, DoorStatus.CLOSED, List.of()));
+        assertThrows(IllegalArgumentException.class, () -> new ElevatorInfo("a", 0, 0,
+                Direction.NONE, DoorStatus.CLOSED, List.of(), ElevatorStatus.IDLE));
+    }
+
+    // Floors start at 0 (ground floor), so a negative floor is rejected.
+    @Test
+    void elevatorInfoRejectsNegativeFloors() {
+        // Negative current floor
+        assertThrows(IllegalArgumentException.class, () -> new ElevatorInfo("A", -1, 0,
+                Direction.NONE, DoorStatus.CLOSED, List.of(), ElevatorStatus.IDLE));
+        // Negative target floor
+        assertThrows(IllegalArgumentException.class, () -> new ElevatorInfo("A", 0, -1,
+                Direction.NONE, DoorStatus.CLOSED, List.of(), ElevatorStatus.IDLE));
     }
 
     // Once a state is created, changing the original list must not change the state.
@@ -62,8 +73,8 @@ class RecordValidationTest {
     void elevatorInfoKeepsItsOwnCopyOfTheStops() {
         // Prepare: a list of stops and a state made from it
         List<Integer> stops = new ArrayList<>(List.of(5, 9));
-        ElevatorInfo info = new ElevatorInfo("A", 2, Direction.UP,
-                ElevatorStatus.MOVING, DoorStatus.CLOSED, stops);
+        ElevatorInfo info = new ElevatorInfo("A", 2, 5, Direction.UP,
+                DoorStatus.CLOSED, stops, ElevatorStatus.MOVING);
 
         // Act: change the original list afterwards
         stops.add(12);

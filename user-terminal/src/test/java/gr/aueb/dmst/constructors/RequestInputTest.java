@@ -1,6 +1,6 @@
 package gr.aueb.dmst.constructors;
 
-import gr.aueb.dmst.constructors.ui.RequestInput;
+import gr.aueb.dmst.constructors.terminal.ui.RequestInput;
 import org.junit.jupiter.api.Test;
 
 import java.util.Scanner;

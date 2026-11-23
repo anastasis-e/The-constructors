@@ -1,4 +1,4 @@
-package gr.aueb.dmst.constructors.ui;
+package gr.aueb.dmst.constructors.terminal.ui;
 
 import java.io.PrintStream;
 

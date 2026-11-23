@@ -190,6 +190,5 @@ Response: `204 No Content`.
 ## 5. Ανοιχτά θέματα
 
 - [ ] Επιβεβαίωση των προσθηκών της ενότητας 2 και του σώματος του `destinations` από τους Debuggers
-- [ ] Ενημέρωση του `common`: το `ElevatorInfo` χρησιμοποιεί ακόμα `doorStatus` και `status` αντί για `doorState` και `targetFloor`
 - [ ] Ενημέρωση του κώδικα που χρησιμοποιεί ακόμα `/api/v1/requests` αντί για `/api/v1/dispatch`
 - [ ] Δοκιμή συμβατότητας με τους Debuggers

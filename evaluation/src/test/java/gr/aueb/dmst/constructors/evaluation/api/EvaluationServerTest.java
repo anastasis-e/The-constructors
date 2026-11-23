@@ -3,6 +3,7 @@ package gr.aueb.dmst.constructors.evaluation.api;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 
 import gr.aueb.dmst.constructors.common.ElevatorEvent;
 import gr.aueb.dmst.constructors.common.ElevatorEventType;
@@ -98,5 +99,11 @@ class EvaluationServerTest {
 
         assertEquals(400, response.statusCode());
         assertTrue(server.getEvents().isEmpty());
+    }
+    
+    @Test
+    void stopWithoutStartDoesNothing() {
+        EvaluationServer server = new EvaluationServer(TEST_PORT);
+        assertDoesNotThrow(server::stop);
     }
 }

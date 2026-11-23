@@ -22,7 +22,7 @@ class PerformanceMetricsTest {
     private static TripTracker.Trip tripWithDuration(
             String requestId, long seconds) {
         Instant exit = BASE_TIME.plusSeconds(seconds);
-        return new TripTracker.Trip("A", requestId, BASE_TIME, exit);
+        return new TripTracker.Trip(requestId, "A", BASE_TIME, exit);
     }
 
     /**

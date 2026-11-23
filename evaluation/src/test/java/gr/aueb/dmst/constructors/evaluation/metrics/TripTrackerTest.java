@@ -28,11 +28,11 @@ class TripTrackerTest {
         Instant exitTime = BASE_TIME.plusSeconds(30);
 
         tracker.record(new ElevatorEvent(
-                "elev-1", ElevatorEventType.PASSENGER_ENTERED, 1, "req-1",
+                "A", ElevatorEventType.PASSENGER_ENTERED, 1, "req-1",
                 BASE_TIME
         ));
         tracker.record(new ElevatorEvent(
-                "elev-1", ElevatorEventType.PASSENGER_EXITED, 2, "req-1",
+                "A", ElevatorEventType.PASSENGER_EXITED, 2, "req-1",
                 exitTime
         ));
 
@@ -50,7 +50,7 @@ class TripTrackerTest {
         TripTracker tracker = new TripTracker();
 
         tracker.record(new ElevatorEvent(
-                "elev-1", ElevatorEventType.PASSENGER_ENTERED, 1, "req-1",
+                "A", ElevatorEventType.PASSENGER_ENTERED, 1, "req-1",
                 BASE_TIME
         ));
 
@@ -66,10 +66,10 @@ class TripTrackerTest {
         TripTracker tracker = new TripTracker();
 
         tracker.record(new ElevatorEvent(
-                "elev-1", ElevatorEventType.ARRIVED, 2, "req-1", BASE_TIME
+                "A", ElevatorEventType.ARRIVED, 2, null, BASE_TIME
         ));
         tracker.record(new ElevatorEvent(
-                "elev-1", ElevatorEventType.DOORS_OPENED, 2, "req-1",
+                "A", ElevatorEventType.DOORS_OPENED, 2, null,
                 BASE_TIME.plusSeconds(5)
         ));
 
@@ -85,7 +85,7 @@ class TripTrackerTest {
         TripTracker tracker = new TripTracker();
 
         tracker.record(new ElevatorEvent(
-                "elev-1", ElevatorEventType.PASSENGER_EXITED, 2, "req-1",
+                "A", ElevatorEventType.PASSENGER_EXITED, 2, "req-1",
                 BASE_TIME
         ));
 
@@ -103,15 +103,15 @@ class TripTrackerTest {
         Instant exitTime = BASE_TIME.plusSeconds(40);
 
         tracker.record(new ElevatorEvent(
-                "elev-1", ElevatorEventType.PASSENGER_ENTERED, 1, "req-1",
+                "A", ElevatorEventType.PASSENGER_ENTERED, 1, "req-1",
                 BASE_TIME
         ));
         tracker.record(new ElevatorEvent(
-                "elev-1", ElevatorEventType.PASSENGER_ENTERED, 1, "req-1",
+                "A", ElevatorEventType.PASSENGER_ENTERED, 1, "req-1",
                 secondEnter
         ));
         tracker.record(new ElevatorEvent(
-                "elev-1", ElevatorEventType.PASSENGER_EXITED, 3, "req-1",
+                "A", ElevatorEventType.PASSENGER_EXITED, 3, "req-1",
                 exitTime
         ));
 
@@ -129,19 +129,19 @@ class TripTrackerTest {
         TripTracker tracker = new TripTracker();
 
         tracker.record(new ElevatorEvent(
-                "elev-1", ElevatorEventType.PASSENGER_ENTERED, 1, "req-1",
+                "A", ElevatorEventType.PASSENGER_ENTERED, 1, "req-1",
                 BASE_TIME
         ));
         tracker.record(new ElevatorEvent(
-                "elev-1", ElevatorEventType.PASSENGER_ENTERED, 1, "req-2",
+                "A", ElevatorEventType.PASSENGER_ENTERED, 1, "req-2",
                 BASE_TIME.plusSeconds(5)
         ));
         tracker.record(new ElevatorEvent(
-                "elev-1", ElevatorEventType.PASSENGER_EXITED, 2, "req-1",
+                "A", ElevatorEventType.PASSENGER_EXITED, 2, "req-1",
                 BASE_TIME.plusSeconds(20)
         ));
         tracker.record(new ElevatorEvent(
-                "elev-1", ElevatorEventType.PASSENGER_EXITED, 3, "req-2",
+                "A", ElevatorEventType.PASSENGER_EXITED, 3, "req-2",
                 BASE_TIME.plusSeconds(35)
         ));
 

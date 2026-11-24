@@ -34,8 +34,7 @@ public final class ConsoleDisplay implements Display {
         return "Elevator " + info.elevatorId()
                 + " | floor " + info.currentFloor()
                 + " | " + info.direction()
-                + " | " + info.status()
-                + " | doors " + info.doorStatus()
+                + " | doors " + info.doorState()
                 + " | next stops " + info.nextStops();
     }
 }

@@ -7,7 +7,7 @@ import java.util.Objects;
 import gr.aueb.dmst.constructors.common.ElevatorInfo;
 import gr.aueb.dmst.constructors.common.ElevatorRegistration;
 import java.io.IOException;
-
+import gr.aueb.dmst.constructors.common.ElevatorStatus;
 /**
  * Monitors the status and availability of registered elevators.
  */
@@ -33,4 +33,14 @@ public class ElevatorMonitor {
         ElevatorInfo status = retrieveStatus(elevator);
         registry.updateStatus(elevator.elevatorId(), status);
     }
+    public void checkElevator(ElevatorRegistration elevator)
+        throws InterruptedException {
+    try {
+        refreshStatus(elevator);
+    } catch (IOException | IllegalArgumentException ex) {
+        registry.updateAvailability(
+                elevator.elevatorId(),
+                ElevatorStatus.OUT_OF_SERVICE);
+    }
+}
 }

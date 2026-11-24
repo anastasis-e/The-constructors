@@ -186,3 +186,10 @@ public final class Elevator {
         return direction == Direction.UP ? 1 : -1;
     }
 }
+public synchronized int getCurrentFloor() {
+    return currentFloor;
+}
+
+public synchronized void setCurrentFloor(int currentFloor) {
+    this.currentFloor = currentFloor;
+}

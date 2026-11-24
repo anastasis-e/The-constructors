@@ -1,7 +1,7 @@
-
 package gr.aueb.dmst.constructors.central;
 
 import gr.aueb.dmst.constructors.central.registry.ElevatorRegistry;
+import gr.aueb.dmst.constructors.central.strategy.DispatchDecision;
 import gr.aueb.dmst.constructors.central.strategy.DispatchStrategy;
 import gr.aueb.dmst.constructors.common.Direction;
 import gr.aueb.dmst.constructors.common.DoorStatus;
@@ -22,6 +22,12 @@ import static org.mockito.Mockito.*;
 /**
  * Tests the CentralController's coordination between the
  * elevator registry and the dispatch strategy.
+ *
+ * <p>The controller returns a {@link DispatchDecision}, whose elevator and
+ * estimated arrival time are later copied into the response of
+ * POST /api/v1/dispatch (docs/interfaces.md). These tests do not use REST
+ * themselves; they check that the decision of the strategy, including the
+ * estimate, reaches the caller unchanged.
  */
 class CentralControllerTest {
 
@@ -32,8 +38,9 @@ class CentralControllerTest {
             new CentralController(registry, strategy);
 
     /**
-     * Verifies that the controller returns the elevator
-     * selected by the dispatch strategy.
+     * Verifies that the controller returns the decision made by the
+     * dispatch strategy, including the estimated arrival time that
+     * will become "estimatedArrivalSeconds" in the dispatch response.
      */
     @Test
     void selectElevatorReturnsSelectedElevator() throws Exception {
@@ -41,15 +48,18 @@ class CentralControllerTest {
         registry.register(elevator);
 
         ElevatorRequest request = new ElevatorRequest(0, 5);
+        DispatchDecision decision = new DispatchDecision(elevator, 15);
 
         // Simulate the strategy selecting the registered elevator.
         when(strategy.selectElevator(request, List.of(elevator)))
-                .thenReturn(Optional.of(elevator));
+                .thenReturn(Optional.of(decision));
 
-        Optional<ElevatorRegistration> result =
+        Optional<DispatchDecision> result =
                 controller.selectElevator(request);
 
-        assertEquals(Optional.of(elevator), result);
+        assertEquals(Optional.of(decision), result);
+        // The estimate must travel unchanged to the caller.
+        assertEquals(15, result.orElseThrow().estimatedArrivalSeconds());
 
         // Verify that the controller passed the request and registry contents
         // to the strategy.
@@ -59,6 +69,7 @@ class CentralControllerTest {
     /**
      * Verifies that the controller returns an empty result
      * when the strategy cannot find a suitable elevator.
+     * The server will turn this into 503 Service Unavailable.
      */
     @Test
     void selectElevatorReturnsEmptyWhenNoElevatorIsAvailable() {
@@ -68,7 +79,7 @@ class CentralControllerTest {
         when(strategy.selectElevator(request, List.of()))
                 .thenReturn(Optional.empty());
 
-        Optional<ElevatorRegistration> result =
+        Optional<DispatchDecision> result =
                 controller.selectElevator(request);
 
         assertTrue(result.isEmpty());
@@ -92,7 +103,7 @@ class CentralControllerTest {
         when(strategy.selectElevator(request, List.of()))
                 .thenReturn(Optional.empty());
 
-        Optional<ElevatorRegistration> result =
+        Optional<DispatchDecision> result =
                 controller.selectElevator(request);
 
         assertTrue(result.isEmpty());
@@ -112,16 +123,17 @@ class CentralControllerTest {
         registry.updateAvailability("A", ElevatorStatus.MOVING);
 
         ElevatorRequest request = new ElevatorRequest(0, 5);
+        DispatchDecision decision = new DispatchDecision(elevator, 15);
 
         // A moving elevator can still be considered if its route
         // is suitable for the passenger's request.
         when(strategy.selectElevator(request, List.of(elevator)))
-                .thenReturn(Optional.of(elevator));
+                .thenReturn(Optional.of(decision));
 
-        Optional<ElevatorRegistration> result =
+        Optional<DispatchDecision> result =
                 controller.selectElevator(request);
 
-        assertEquals(Optional.of(elevator), result);
+        assertEquals(Optional.of(decision), result);
 
         verify(strategy).selectElevator(request, List.of(elevator));
     }

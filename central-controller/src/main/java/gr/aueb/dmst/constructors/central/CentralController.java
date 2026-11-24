@@ -1,7 +1,7 @@
-
 package gr.aueb.dmst.constructors.central;
 
 import gr.aueb.dmst.constructors.central.registry.ElevatorRegistry;
+import gr.aueb.dmst.constructors.central.strategy.DispatchDecision;
 import gr.aueb.dmst.constructors.central.strategy.DispatchStrategy;
 import gr.aueb.dmst.constructors.common.ElevatorRegistration;
 import gr.aueb.dmst.constructors.common.ElevatorRequest;
@@ -17,7 +17,10 @@ import java.util.Optional;
  */
 public class CentralController {
 
+    /** Stores the registered elevators and their availability. */
     private final ElevatorRegistry elevatorRegistry;
+
+    /** Selects an elevator for each request. */
     private final DispatchStrategy dispatchStrategy;
 
     /**
@@ -41,10 +44,11 @@ public class CentralController {
      * Elevators that are out of service are excluded before selection.
      *
      * @param request the passenger's request
-     * @return the selected elevator, or an empty Optional
-     *         if no suitable elevator is available
+     * @return the chosen elevator with its estimated arrival time at the
+     *         pickup floor, or an empty Optional if no suitable
+     *         elevator is available
      */
-    public Optional<ElevatorRegistration> selectElevator(
+    public Optional<DispatchDecision> selectElevator(
             ElevatorRequest request) {
 
         Objects.requireNonNull(request, "request cannot be null");

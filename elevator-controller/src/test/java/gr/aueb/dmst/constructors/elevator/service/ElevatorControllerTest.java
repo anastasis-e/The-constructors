@@ -11,7 +11,6 @@ import gr.aueb.dmst.constructors.common.DoorStatus;
 import gr.aueb.dmst.constructors.common.ElevatorEvent;
 import gr.aueb.dmst.constructors.common.ElevatorEventType;
 import gr.aueb.dmst.constructors.common.ElevatorInfo;
-import gr.aueb.dmst.constructors.common.ElevatorStatus;
 import gr.aueb.dmst.constructors.elevator.hardware.Display;
 import gr.aueb.dmst.constructors.elevator.hardware.Door;
 import gr.aueb.dmst.constructors.elevator.hardware.Motor;
@@ -135,9 +134,10 @@ class ElevatorControllerTest {
 
         ElevatorInfo info = controller.snapshot();
         assertEquals(4, info.currentFloor());
-        assertEquals(ElevatorStatus.IDLE, info.status());
+        // An idle elevator targets the floor it is already on
+        assertEquals(4, info.targetFloor());
         assertEquals(Direction.NONE, info.direction());
-        assertEquals(DoorStatus.CLOSED, info.doorStatus());
+        assertEquals(DoorStatus.CLOSED, info.doorState());
         assertEquals(List.of(), info.nextStops());
     }
 

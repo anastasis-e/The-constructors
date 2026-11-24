@@ -7,7 +7,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import gr.aueb.dmst.constructors.common.Direction;
 import gr.aueb.dmst.constructors.common.DoorStatus;
 import gr.aueb.dmst.constructors.common.ElevatorInfo;
-import gr.aueb.dmst.constructors.common.ElevatorStatus;
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
@@ -54,10 +53,10 @@ class SimulatedHardwareTest {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
         ConsoleDisplay display = new ConsoleDisplay(new PrintStream(bytes, true, StandardCharsets.UTF_8));
 
-        display.show(new ElevatorInfo("A", 4, Direction.DOWN, ElevatorStatus.MOVING,
-                DoorStatus.CLOSED, List.of(2, 0)));
+        display.show(new ElevatorInfo("A", 4, 2, Direction.DOWN, DoorStatus.CLOSED,
+                List.of(2, 0)));
 
-        assertEquals("Elevator A | floor 4 | DOWN | MOVING | doors CLOSED | next stops [2, 0]",
+        assertEquals("Elevator A | floor 4 | DOWN | doors CLOSED | next stops [2, 0]",
                 bytes.toString(StandardCharsets.UTF_8).strip());
     }
 }

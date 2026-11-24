@@ -127,7 +127,7 @@ class ElevatorTest {
 
         ElevatorInfo info = elevator.toInfo(List.of(5, 1));
 
-        assertEquals(new ElevatorInfo("A", 3, Direction.NONE, ElevatorStatus.IDLE,
-                DoorStatus.OPEN, List.of(5, 1)), info);
+        assertEquals(new ElevatorInfo("A", 3, 5, Direction.NONE, DoorStatus.OPEN,
+                List.of(5, 1)), info);
     }
 }

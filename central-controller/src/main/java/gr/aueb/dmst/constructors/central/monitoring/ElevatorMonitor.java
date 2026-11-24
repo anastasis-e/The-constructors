@@ -3,11 +3,15 @@ package gr.aueb.dmst.constructors.central.monitoring;
 import gr.aueb.dmst.constructors.central.client.ElevatorClient;
 import gr.aueb.dmst.constructors.central.registry.ElevatorRegistry;
 
+import java.util.HashSet;
 import java.util.Objects;
+import java.util.Set;
+
 import gr.aueb.dmst.constructors.common.ElevatorInfo;
 import gr.aueb.dmst.constructors.common.ElevatorRegistration;
 import java.io.IOException;
 import gr.aueb.dmst.constructors.common.ElevatorStatus;
+import gr.aueb.dmst.constructors.common.Direction;
 /**
  * Monitors the status and availability of registered elevators.
  */
@@ -15,6 +19,7 @@ public class ElevatorMonitor {
 
     private final ElevatorRegistry registry;
     private final ElevatorClient client;
+    private final Set<String> communicationFailures = new HashSet<>();
 
     public ElevatorMonitor(ElevatorRegistry registry,
             ElevatorClient client) {
@@ -33,14 +38,30 @@ public class ElevatorMonitor {
         ElevatorInfo status = retrieveStatus(elevator);
         registry.updateStatus(elevator.elevatorId(), status);
     }
-    public void checkElevator(ElevatorRegistration elevator)
+    public synchronized void checkElevator(ElevatorRegistration elevator)
         throws InterruptedException {
     try {
         refreshStatus(elevator);
+        if (communicationFailures.contains(elevator.elevatorId())) {
+    ElevatorInfo status = registry.findById(elevator.elevatorId())
+            .orElseThrow().status();
+
+    ElevatorStatus recoveredStatus =
+            status.direction() == Direction.NONE
+                    ? ElevatorStatus.IDLE
+                    : ElevatorStatus.MOVING;
+
+    registry.updateAvailability(elevator.elevatorId(), recoveredStatus);
+    communicationFailures.remove(elevator.elevatorId());
+}
     } catch (IOException | IllegalArgumentException ex) {
-        registry.updateAvailability(
-                elevator.elevatorId(),
-                ElevatorStatus.OUT_OF_SERVICE);
+        if (registry.isAvailable(elevator.elevatorId())) {
+            communicationFailures.add(elevator.elevatorId());
+
+            registry.updateAvailability(
+                    elevator.elevatorId(),
+                    ElevatorStatus.OUT_OF_SERVICE);
+        }
     }
 }
 }

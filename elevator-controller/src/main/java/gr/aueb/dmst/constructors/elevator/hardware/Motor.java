@@ -1,24 +1,20 @@
 package gr.aueb.dmst.constructors.elevator.hardware;
 
+import gr.aueb.dmst.constructors.common.Direction;
+
 /**
- * Represents the motor component of the elevator.
+ * The interface to the elevator's motor.
+ *
+ * <p>The controller depends only on this interface, so a simulated motor can
+ * later be replaced by real hardware without changing the control logic.
  */
-public class Motor {
-    private boolean running;
+public interface Motor {
 
-    public Motor() {
-        this.running = false;
-    }
-
-    public void start() {
-        this.running = true;
-    }
-
-    public void stop() {
-        this.running = false;
-    }
-
-    public boolean isRunning() {
-        return running;
-    }
+    /**
+     * Moves the car one floor and returns when it has arrived.
+     *
+     * @param direction {@link Direction#UP} or {@link Direction#DOWN}
+     * @throws InterruptedException if the thread is interrupted while moving
+     */
+    void moveOneFloor(Direction direction) throws InterruptedException;
 }

@@ -1,20 +1,14 @@
 package gr.aueb.dmst.constructors.elevator.hardware;
 
-/**
- * Represents the display component showing the current floor.
- */
-public class Display {
-    private int currentFloor;
+import gr.aueb.dmst.constructors.common.ElevatorInfo;
 
-    public Display() {
-        this.currentFloor = 1;
-    }
+/** The interface to the elevator's display. */
+public interface Display {
 
-    public void showFloor(int floor) {
-        this.currentFloor = floor;
-    }
-
-    public int getCurrentFloor() {
-        return currentFloor;
-    }
+    /**
+     * Shows the elevator's state: status, current floor and next stops.
+     *
+     * @param info the state to show
+     */
+    void show(ElevatorInfo info);
 }

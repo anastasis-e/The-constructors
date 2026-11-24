@@ -1,24 +1,19 @@
 package gr.aueb.dmst.constructors.elevator.hardware;
 
-/**
- * Represents the door component of the elevator.
- */
-public class Door {
-    private boolean open;
+/** The interface to the elevator's door mechanism. */
+public interface Door {
 
-    public Door() {
-        this.open = false; // Closed by default
-    }
+    /**
+     * Opens the doors and returns when they are fully open.
+     *
+     * @throws InterruptedException if the thread is interrupted meanwhile
+     */
+    void open() throws InterruptedException;
 
-    public void openDoor() {
-        this.open = true;
-    }
-
-    public void closeDoor() {
-        this.open = false;
-    }
-
-    public boolean isOpen() {
-        return open;
-    }
+    /**
+     * Closes the doors and returns when they are fully closed.
+     *
+     * @throws InterruptedException if the thread is interrupted meanwhile
+     */
+    void close() throws InterruptedException;
 }

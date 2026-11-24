@@ -8,17 +8,19 @@ import org.junit.jupiter.api.Test;
 class ElevatorIdsTest {
 
     @Test
-    void acceptsCapitalLetters() {
+    void acceptsLettersFromAT() {
         assertEquals("A", ElevatorIds.requireValid("A"));
-        assertEquals("Z", ElevatorIds.requireValid("Z"));
+        assertEquals("T", ElevatorIds.requireValid("T"));
     }
 
     @Test
-    void rejectsEverythingElse() {
+    void rejectsLettersOutsideATAndInvalidValues() {
+        assertThrows(IllegalArgumentException.class, () -> ElevatorIds.requireValid("U"));
+        assertThrows(IllegalArgumentException.class, () -> ElevatorIds.requireValid("Z"));
         assertThrows(IllegalArgumentException.class, () -> ElevatorIds.requireValid("a"));
         assertThrows(IllegalArgumentException.class, () -> ElevatorIds.requireValid("AB"));
         assertThrows(IllegalArgumentException.class, () -> ElevatorIds.requireValid(""));
-        assertThrows(IllegalArgumentException.class, () -> ElevatorIds.requireValid("Α")); // Greek alpha
+        assertThrows(IllegalArgumentException.class, () -> ElevatorIds.requireValid("Α"));
         assertThrows(IllegalArgumentException.class, () -> ElevatorIds.requireValid(null));
     }
 }

@@ -15,7 +15,6 @@ import org.junit.jupiter.api.Test;
  */
 class JsonTest {
 
-    // The request of a passenger: exact JSON text, then back to the same object.
     @Test
     void elevatorRequestRoundTrip() {
         ElevatorRequest request = new ElevatorRequest(3, 8);
@@ -26,7 +25,6 @@ class JsonTest {
         assertEquals(request, Json.fromJson(json, ElevatorRequest.class));
     }
 
-    // The state of an elevator: field names follow docs/interfaces.md.
     @Test
     void elevatorInfoRoundTrip() {
         ElevatorInfo info = new ElevatorInfo("C", 4, 2, Direction.DOWN,
@@ -44,17 +42,21 @@ class JsonTest {
         assertEquals(info, Json.fromJson(json, ElevatorInfo.class));
     }
 
-    // The command to an elevator and the answer to the terminal survive the round trip.
     @Test
     void dispatchMessagesRoundTrip() {
         DispatchRequest command = new DispatchRequest("r-42", 3, 8);
-        DispatchResponse answer = new DispatchResponse("r-42", "C");
+        DispatchResponse answer = new DispatchResponse("r-42", "C", 15);
 
+        String json = Json.toJson(answer);
+
+        assertEquals(
+                "{\"requestId\":\"r-42\",\"assignedElevator\":\"C\","
+                        + "\"estimatedArrivalSeconds\":15}",
+                json);
         assertEquals(command, Json.fromJson(Json.toJson(command), DispatchRequest.class));
-        assertEquals(answer, Json.fromJson(Json.toJson(answer), DispatchResponse.class));
+        assertEquals(answer, Json.fromJson(json, DispatchResponse.class));
     }
 
-    // Times are written as readable text, not as a number.
     @Test
     void eventTimestampIsIsoText() {
         ElevatorEvent event = new ElevatorEvent("A", ElevatorEventType.PASSENGER_ENTERED, 3,
@@ -66,7 +68,6 @@ class JsonTest {
         assertEquals(event, Json.fromJson(json, ElevatorEvent.class));
     }
 
-    // A field we do not know ("priority") is ignored instead of breaking the reading.
     @Test
     void unknownFieldsAreIgnored() {
         String json = "{\"sourceFloor\":1,\"destinationFloor\":5,\"priority\":\"high\"}";
@@ -74,20 +75,29 @@ class JsonTest {
         assertEquals(new ElevatorRequest(1, 5), Json.fromJson(json, ElevatorRequest.class));
     }
 
-    // Text that is not JSON at all is rejected.
     @Test
     void invalidJsonIsRejected() {
         assertThrows(IllegalArgumentException.class,
                 () -> Json.fromJson("{not json", ElevatorRequest.class));
     }
 
-    // Valid JSON with bad values is rejected by the record's own checks.
     @Test
     void jsonBreakingValidationIsRejected() {
         assertThrows(IllegalArgumentException.class,
-                () -> Json.fromJson("{\"sourceFloor\":2,\"destinationFloor\":2}", ElevatorRequest.class));
+                () -> Json.fromJson(
+                        "{\"sourceFloor\":2,\"destinationFloor\":2}",
+                        ElevatorRequest.class));
 
         assertThrows(IllegalArgumentException.class,
-                () -> Json.fromJson("{\"requestId\":\"r-1\",\"assignedElevator\":\"AB\"}", DispatchResponse.class));
+                () -> Json.fromJson(
+                        "{\"requestId\":\"r-1\",\"assignedElevator\":\"AB\","
+                                + "\"estimatedArrivalSeconds\":15}",
+                        DispatchResponse.class));
+
+        assertThrows(IllegalArgumentException.class,
+                () -> Json.fromJson(
+                        "{\"requestId\":\"r-1\",\"assignedElevator\":\"C\","
+                                + "\"estimatedArrivalSeconds\":-1}",
+                        DispatchResponse.class));
     }
 }

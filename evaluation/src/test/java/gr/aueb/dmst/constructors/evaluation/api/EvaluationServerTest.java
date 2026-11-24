@@ -100,7 +100,6 @@ class EvaluationServerTest {
         assertEquals(400, response.statusCode());
         assertTrue(server.getEvents().isEmpty());
     }
-    
     @Test
     void stopWithoutStartDoesNothing() {
         EvaluationServer server = new EvaluationServer(TEST_PORT);

@@ -179,7 +179,7 @@ public final class Elevator {
         // The target is the next stop, or the current floor when there is none
         int targetFloor = nextStops.isEmpty() ? currentFloor : nextStops.get(0);
         return new ElevatorInfo(id, currentFloor, targetFloor, direction,
-        doorStatus, nextStops, status);
+                doorStatus, nextStops);
     }
 
     private static int step(Direction direction) {

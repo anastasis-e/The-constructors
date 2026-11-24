@@ -4,26 +4,24 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * The current state of an elevator, as in GET /api/v1/elevators/{id}/status
- * of docs/interfaces.md. The field status is our own extra field; the other
- * teams ignores it, because unknown fields are ignored when reading JSON.
+ * Represents the current state of an elevator, following
+ * the shared REST interface defined in docs/interfaces.md.
  */
 public record ElevatorInfo(String elevatorId, int currentFloor,
         int targetFloor, Direction direction, DoorStatus doorState,
-        List<Integer> nextStops, ElevatorStatus status) {
+        List<Integer> nextStops) {
 
-    /** Rejects missing fields or negative floors and copies the stops. */
+    /** Validates the elevator information and copies the list of stops. */
     public ElevatorInfo {
         ElevatorIds.requireValid(elevatorId);
         requireFloor(currentFloor, "currentFloor");
         requireFloor(targetFloor, "targetFloor");
         Objects.requireNonNull(direction, "direction");
         Objects.requireNonNull(doorState, "doorState");
-        Objects.requireNonNull(status, "status");
         nextStops = List.copyOf(nextStops);
     }
 
-    /** Floors start at 0 (ground floor), so a negative floor is an error. */
+    /** Floors start at 0 (ground floor), so negative floors are invalid. */
     private static void requireFloor(int floor, String name) {
         if (floor < 0) {
             throw new IllegalArgumentException(

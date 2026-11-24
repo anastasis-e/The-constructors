@@ -1,3 +1,4 @@
+
 <?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -26,10 +27,18 @@
 
     <build>
         <plugins>
+            <!-- Compiles the project using Java 21 -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
                 <version>3.13.0</version>
+            </plugin>
+
+            <!-- Runs the project's unit tests -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.5.4</version>
             </plugin>
 
             <!-- Measures how much of the code the unit tests cover (JaCoCo) -->
@@ -45,7 +54,8 @@
                             <goal>prepare-agent</goal>
                         </goals>
                     </execution>
-                    <!-- Writes the coverage report of each module after the tests -->
+
+                    <!-- Generates the code coverage report during verify -->
                     <execution>
                         <id>report</id>
                         <phase>verify</phase>

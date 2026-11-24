@@ -176,7 +176,10 @@ public final class Elevator {
      * @return the snapshot
      */
     public synchronized ElevatorInfo toInfo(List<Integer> nextStops) {
-        return new ElevatorInfo(id, currentFloor, direction, status, doorStatus, nextStops);
+        // The target is the next stop, or the current floor when there is none
+        int targetFloor = nextStops.isEmpty() ? currentFloor : nextStops.get(0);
+        return new ElevatorInfo(id, currentFloor, targetFloor, direction,
+        doorStatus, nextStops, status);
     }
 
     private static int step(Direction direction) {

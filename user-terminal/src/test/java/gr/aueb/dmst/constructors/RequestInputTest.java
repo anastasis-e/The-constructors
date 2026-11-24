@@ -4,8 +4,9 @@ import gr.aueb.dmst.constructors.terminal.ui.RequestInput;
 import org.junit.jupiter.api.Test;
 
 import java.util.Scanner;
-import gr.aueb.dmst.constructors.ui.FloorDisplay;
-import java.io.ByteArrayOutputStream;import java.io.PrintStream;
+import gr.aueb.dmst.constructors.terminal.ui.FloorDisplay;
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;

@@ -8,6 +8,7 @@ import gr.aueb.dmst.constructors.common.DoorStatus;
 import gr.aueb.dmst.constructors.common.ElevatorInfo;
 import gr.aueb.dmst.constructors.common.ElevatorRegistration;
 import gr.aueb.dmst.constructors.common.ElevatorRequest;
+import gr.aueb.dmst.constructors.common.ElevatorStatus;
 
 import org.junit.jupiter.api.Test;
 
@@ -71,6 +72,58 @@ class CentralControllerTest {
                 controller.selectElevator(request);
 
         assertTrue(result.isEmpty());
+    }
+
+    /**
+     * Verifies that an out-of-service elevator is excluded
+     * before the dispatch strategy receives the candidates.
+     */
+    @Test
+    void selectElevatorExcludesOutOfServiceElevators() throws Exception {
+        ElevatorRegistration elevator = createElevator("A", 0);
+        registry.register(elevator);
+
+        registry.updateAvailability("A", ElevatorStatus.OUT_OF_SERVICE);
+
+        ElevatorRequest request = new ElevatorRequest(0, 5);
+
+        // The strategy receives an empty list because the only elevator
+        // is out of service.
+        when(strategy.selectElevator(request, List.of()))
+                .thenReturn(Optional.empty());
+
+        Optional<ElevatorRegistration> result =
+                controller.selectElevator(request);
+
+        assertTrue(result.isEmpty());
+
+        verify(strategy).selectElevator(request, List.of());
+    }
+
+    /**
+     * Verifies that a moving elevator is still considered
+     * by the dispatch strategy.
+     */
+    @Test
+    void selectElevatorIncludesMovingElevators() throws Exception {
+        ElevatorRegistration elevator = createElevator("A", 0);
+        registry.register(elevator);
+
+        registry.updateAvailability("A", ElevatorStatus.MOVING);
+
+        ElevatorRequest request = new ElevatorRequest(0, 5);
+
+        // A moving elevator can still be considered if its route
+        // is suitable for the passenger's request.
+        when(strategy.selectElevator(request, List.of(elevator)))
+                .thenReturn(Optional.of(elevator));
+
+        Optional<ElevatorRegistration> result =
+                controller.selectElevator(request);
+
+        assertEquals(Optional.of(elevator), result);
+
+        verify(strategy).selectElevator(request, List.of(elevator));
     }
 
     /**

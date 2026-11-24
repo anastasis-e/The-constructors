@@ -37,7 +37,8 @@ public class CentralController {
     }
 
     /**
-     * Finds an available elevator for a passenger's request.
+     * Finds the most suitable available elevator for a passenger's request.
+     * Elevators that are out of service are excluded before selection.
      *
      * @param request the passenger's request
      * @return the selected elevator, or an empty Optional
@@ -48,10 +49,16 @@ public class CentralController {
 
         Objects.requireNonNull(request, "request cannot be null");
 
-        List<ElevatorRegistration> registeredElevators =
-                elevatorRegistry.getAll();
+        // Get all registered elevators that are not out of service.
+        List<ElevatorRegistration> availableElevators =
+                elevatorRegistry.getAll().stream()
+                        .filter(elevator ->
+                                elevatorRegistry.isAvailable(
+                                        elevator.elevatorId()))
+                        .toList();
 
+        // Let the dispatch strategy choose the best candidate.
         return dispatchStrategy.selectElevator(
-                request, registeredElevators);
+                request, availableElevators);
     }
 }

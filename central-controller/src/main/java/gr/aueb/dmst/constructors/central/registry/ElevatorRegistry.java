@@ -35,7 +35,7 @@ public class ElevatorRegistry {
      *
      * @param registration the elevator's registration details
      */
-    public void register(ElevatorRegistration registration) {
+    public synchronized void register(ElevatorRegistration registration) {
         if (registration == null) {
             throw new IllegalArgumentException(
                     "Registration cannot be null");
@@ -47,6 +47,46 @@ public class ElevatorRegistry {
 
         // Initialize availability only if this is a new elevator.
         availability.putIfAbsent(elevatorId, ElevatorStatus.IDLE);
+    }
+
+    /**
+     * Registers an elevator while enforcing the configured capacity.
+     *
+     * Existing elevators can update their registration even when
+     * the maximum number of elevators has already been reached.
+     *
+     * The synchronized method makes the capacity check and registration
+     * one atomic operation, preventing concurrent requests from exceeding
+     * the configured maximum.
+     *
+     * @param registration the elevator's registration details
+     * @param maximumElevators the maximum permitted number of elevators
+     */
+    public synchronized void register(
+            ElevatorRegistration registration, int maximumElevators) {
+
+        if (registration == null) {
+            throw new IllegalArgumentException(
+                    "Registration cannot be null");
+        }
+
+        if (maximumElevators < 1) {
+            throw new IllegalArgumentException(
+                    "Maximum number of elevators must be positive");
+        }
+
+        String elevatorId = registration.elevatorId();
+
+        // Check capacity only when registering a new elevator.
+        boolean isNewElevator = !elevators.containsKey(elevatorId);
+
+        if (isNewElevator && elevators.size() >= maximumElevators) {
+            throw new IllegalArgumentException(
+                    "Maximum number of registered elevators reached");
+        }
+
+        // Register or update the elevator while preserving availability.
+        register(registration);
     }
 
     /**

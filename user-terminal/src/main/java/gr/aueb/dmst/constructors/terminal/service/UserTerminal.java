@@ -1,8 +1,8 @@
-package gr.aueb.dmst.constructors.service;
+package gr.aueb.dmst.constructors.terminal.service;
 
-import gr.aueb.dmst.constructors.api.CentralClient;
-import gr.aueb.dmst.constructors.ui.FloorDisplay;
-import gr.aueb.dmst.constructors.ui.RequestInput;
+import gr.aueb.dmst.constructors.terminal.api.CentralClient;
+import gr.aueb.dmst.constructors.terminal.ui.FloorDisplay;
+import gr.aueb.dmst.constructors.terminal.ui.RequestInput;
 import java.io.IOException;
 
 /** Coordinates input, REST requests and the assigned-elevator display. */

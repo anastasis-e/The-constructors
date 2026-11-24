@@ -4,7 +4,6 @@ import gr.aueb.dmst.constructors.common.Direction;
 import gr.aueb.dmst.constructors.common.DoorStatus;
 import gr.aueb.dmst.constructors.common.ElevatorInfo;
 import gr.aueb.dmst.constructors.common.ElevatorRegistration;
-import gr.aueb.dmst.constructors.common.ElevatorStatus;
 import org.junit.jupiter.api.Test;
 
 import java.net.URI;
@@ -20,8 +19,7 @@ class ElevatorRegistryTest {
                 id, floor, floor,
                 Direction.NONE,
                 DoorStatus.CLOSED,
-                List.of(),
-                ElevatorStatus.IDLE
+                List.of()
         );
     }
 
@@ -133,7 +131,8 @@ class ElevatorRegistryTest {
                 () -> registry.getAll().add(
                         createRegistration("B", "http://localhost:8102")));
     }
-        @Test
+
+    @Test
     void shouldReplaceExistingRegistrationWithSameId() {
         ElevatorRegistry registry = new ElevatorRegistry();
 

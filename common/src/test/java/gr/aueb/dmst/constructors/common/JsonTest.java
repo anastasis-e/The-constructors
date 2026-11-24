@@ -1,6 +1,7 @@
 package gr.aueb.dmst.constructors.common;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -25,19 +26,21 @@ class JsonTest {
         assertEquals(request, Json.fromJson(json, ElevatorRequest.class));
     }
 
-    // The state of an elevator: the field names are those of docs/interfaces.md,
-    // enums are written as text and the stops as a list.
+    // The state of an elevator: field names follow docs/interfaces.md.
     @Test
     void elevatorInfoRoundTrip() {
         ElevatorInfo info = new ElevatorInfo("C", 4, 2, Direction.DOWN,
-                DoorStatus.CLOSED, List.of(2, 0), ElevatorStatus.MOVING);
+                DoorStatus.CLOSED, List.of(2, 0));
 
         String json = Json.toJson(info);
 
+        assertTrue(json.contains("\"elevatorId\":\"C\""), json);
+        assertTrue(json.contains("\"currentFloor\":4"), json);
         assertTrue(json.contains("\"targetFloor\":2"), json);
         assertTrue(json.contains("\"doorState\":\"CLOSED\""), json);
         assertTrue(json.contains("\"direction\":\"DOWN\""), json);
         assertTrue(json.contains("\"nextStops\":[2,0]"), json);
+        assertFalse(json.contains("\"status\""), json);
         assertEquals(info, Json.fromJson(json, ElevatorInfo.class));
     }
 
@@ -81,10 +84,9 @@ class JsonTest {
     // Valid JSON with bad values is rejected by the record's own checks.
     @Test
     void jsonBreakingValidationIsRejected() {
-        // Same floor twice
         assertThrows(IllegalArgumentException.class,
                 () -> Json.fromJson("{\"sourceFloor\":2,\"destinationFloor\":2}", ElevatorRequest.class));
-        // "AB" is not one capital letter
+
         assertThrows(IllegalArgumentException.class,
                 () -> Json.fromJson("{\"requestId\":\"r-1\",\"assignedElevator\":\"AB\"}", DispatchResponse.class));
     }

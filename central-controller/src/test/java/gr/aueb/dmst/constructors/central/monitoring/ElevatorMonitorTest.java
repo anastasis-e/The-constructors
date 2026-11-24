@@ -1,0 +1,130 @@
+package gr.aueb.dmst.constructors.central.monitoring;
+
+import gr.aueb.dmst.constructors.central.client.ElevatorClient;
+import gr.aueb.dmst.constructors.central.registry.ElevatorRegistry;
+import gr.aueb.dmst.constructors.common.*;
+
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.io.IOException;
+import java.net.URI;
+import java.util.List;
+
+public class ElevatorMonitorTest {
+@Test
+void shouldRetrieveElevatorStatus() throws Exception {
+    ElevatorInfo status = new ElevatorInfo(
+            "A", 0, 0, Direction.NONE,
+            DoorStatus.CLOSED, List.of());
+
+    ElevatorRegistration elevator = new ElevatorRegistration(
+            "A", URI.create("http://localhost:8101"), status);
+
+    ElevatorClient client = new ElevatorClient() {
+        @Override
+        public ElevatorInfo getStatus(ElevatorRegistration registration) {
+            return status;
+        }
+    };
+
+    ElevatorRegistry registry = new ElevatorRegistry();
+    registry.register(elevator);
+
+    ElevatorMonitor monitor = new ElevatorMonitor(registry, client);
+
+    assertEquals(status, monitor.retrieveStatus(elevator));
+}
+@Test
+void shouldMarkElevatorOutOfServiceOnFailure() throws Exception {
+    ElevatorInfo status = new ElevatorInfo(
+            "A", 0, 0, Direction.NONE,
+            DoorStatus.CLOSED, List.of());
+
+    ElevatorRegistration elevator = new ElevatorRegistration(
+            "A", URI.create("http://localhost:8101"), status);
+
+    ElevatorClient client = new ElevatorClient() {
+        @Override
+        public ElevatorInfo getStatus(ElevatorRegistration registration)
+                throws IOException {
+            throw new IOException("Connection failed");
+        }
+    };
+
+    ElevatorRegistry registry = new ElevatorRegistry();
+    registry.register(elevator);
+
+    ElevatorMonitor monitor = new ElevatorMonitor(registry, client);
+    monitor.checkElevator(elevator);
+
+    assertFalse(registry.isAvailable("A"));
+}@Test
+void shouldRecoverElevatorAfterCommunicationFailure() throws Exception {
+    ElevatorInfo status = new ElevatorInfo(
+            "A", 0, 0, Direction.NONE,
+            DoorStatus.CLOSED, List.of());
+
+    ElevatorRegistration elevator = new ElevatorRegistration(
+            "A", URI.create("http://localhost:8101"), status);
+
+    ElevatorClient client = new ElevatorClient() {
+        private boolean firstCall = true;
+
+        @Override
+        public ElevatorInfo getStatus(ElevatorRegistration registration)
+                throws IOException {
+            if (firstCall) {
+                firstCall = false;
+                throw new IOException("Connection failed");
+            }
+            return status;
+        }
+    };
+
+    ElevatorRegistry registry = new ElevatorRegistry();
+    registry.register(elevator);
+
+    ElevatorMonitor monitor = new ElevatorMonitor(registry, client);
+
+    monitor.checkElevator(elevator);
+    assertFalse(registry.isAvailable("A"));
+
+    monitor.checkElevator(elevator);
+    assertTrue(registry.isAvailable("A"));
+}
+@Test
+void shouldKeepUnavailableElevatorOutOfService() throws Exception {
+    ElevatorInfo status = new ElevatorInfo(
+            "A", 0, 0, Direction.NONE,
+            DoorStatus.CLOSED, List.of());
+
+    ElevatorRegistration elevator = new ElevatorRegistration(
+            "A", URI.create("http://localhost:8101"), status);
+
+    ElevatorClient client = new ElevatorClient() {
+        private boolean firstCall = true;
+
+        @Override
+        public ElevatorInfo getStatus(ElevatorRegistration registration)
+                throws IOException {
+            if (firstCall) {
+                firstCall = false;
+                throw new IOException("Connection failed");
+            }
+            return status;
+        }
+    };
+
+    ElevatorRegistry registry = new ElevatorRegistry();
+    registry.register(elevator);
+    registry.updateAvailability("A", ElevatorStatus.OUT_OF_SERVICE);
+
+    ElevatorMonitor monitor = new ElevatorMonitor(registry, client);
+
+    monitor.checkElevator(elevator);
+    monitor.checkElevator(elevator);
+
+    assertFalse(registry.isAvailable("A"));
+}
+}

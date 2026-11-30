@@ -210,4 +210,34 @@ void shouldMonitorElevatorsPeriodically() throws InterruptedException {
         monitor.stopMonitoring();
     }
 }
+@Test
+void shouldRejectDuplicateMonitoringStart() {
+    ElevatorRegistry registry = new ElevatorRegistry();
+    ElevatorClient client = new ElevatorClient();
+    ElevatorMonitor monitor = new ElevatorMonitor(registry, client);
+
+    try {
+        monitor.startMonitoring(1);
+
+        assertThrows(IllegalStateException.class,
+                () -> monitor.startMonitoring(1));
+    } finally {
+        monitor.stopMonitoring();
+    }
+}
+@Test
+void shouldRejectMonitoringRestartAfterStop() {
+    ElevatorRegistry registry = new ElevatorRegistry();
+    ElevatorClient client = new ElevatorClient();
+    ElevatorMonitor monitor = new ElevatorMonitor(registry, client);
+
+    try {
+        monitor.startMonitoring(1);
+    } finally {
+        monitor.stopMonitoring();
+    }
+
+    assertThrows(IllegalStateException.class,
+            () -> monitor.startMonitoring(1));
+}
 }

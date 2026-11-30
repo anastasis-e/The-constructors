@@ -143,4 +143,39 @@ void shouldRejectInvalidMonitoringInterval() {
         monitor.stopMonitoring();
     }
 }
+@Test
+void shouldCheckAllRegisteredElevators() throws InterruptedException {
+    ElevatorInfo statusA = new ElevatorInfo(
+            "A", 0, 0, Direction.NONE, DoorStatus.CLOSED, List.of());
+
+    ElevatorInfo statusB = new ElevatorInfo(
+            "B", 1, 1, Direction.NONE, DoorStatus.CLOSED, List.of());
+
+    ElevatorRegistry registry = new ElevatorRegistry();
+
+    registry.register(new ElevatorRegistration(
+            "A", URI.create("http://localhost:8101"), statusA));
+
+    registry.register(new ElevatorRegistration(
+            "B", URI.create("http://localhost:8102"), statusB));
+
+    ElevatorClient client = new ElevatorClient() {
+        @Override
+        public ElevatorInfo getStatus(ElevatorRegistration elevator)
+                throws IOException {
+            throw new IOException("Connection failed");
+        }
+    };
+
+    ElevatorMonitor monitor = new ElevatorMonitor(registry, client);
+
+    try {
+        monitor.checkAllElevators();
+
+        assertFalse(registry.isAvailable("A"));
+        assertFalse(registry.isAvailable("B"));
+    } finally {
+        monitor.stopMonitoring();
+    }
+}
 }

@@ -127,4 +127,20 @@ void shouldKeepUnavailableElevatorOutOfService() throws Exception {
 
     assertFalse(registry.isAvailable("A"));
 }
+@Test
+void shouldRejectInvalidMonitoringInterval() {
+    ElevatorRegistry registry = new ElevatorRegistry();
+    ElevatorClient client = new ElevatorClient();
+    ElevatorMonitor monitor = new ElevatorMonitor(registry, client);
+
+    try {
+        assertThrows(IllegalArgumentException.class,
+                () -> monitor.startMonitoring(0));
+
+        assertThrows(IllegalArgumentException.class,
+                () -> monitor.startMonitoring(-1));
+    } finally {
+        monitor.stopMonitoring();
+    }
+}
 }

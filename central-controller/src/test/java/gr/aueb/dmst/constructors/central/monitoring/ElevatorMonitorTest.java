@@ -10,6 +10,8 @@ import static org.junit.jupiter.api.Assertions.*;
 import java.io.IOException;
 import java.net.URI;
 import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 
 public class ElevatorMonitorTest {
 @Test
@@ -174,6 +176,36 @@ void shouldCheckAllRegisteredElevators() throws InterruptedException {
 
         assertFalse(registry.isAvailable("A"));
         assertFalse(registry.isAvailable("B"));
+    } finally {
+        monitor.stopMonitoring();
+    }
+}
+@Test
+void shouldMonitorElevatorsPeriodically() throws InterruptedException {
+    ElevatorInfo status = new ElevatorInfo(
+            "A", 0, 0, Direction.NONE, DoorStatus.CLOSED, List.of());
+
+    ElevatorRegistry registry = new ElevatorRegistry();
+
+    registry.register(new ElevatorRegistration(
+            "A", URI.create("http://localhost:8101"), status));
+
+    CountDownLatch latch = new CountDownLatch(2);
+
+    ElevatorClient client = new ElevatorClient() {
+        @Override
+        public ElevatorInfo getStatus(ElevatorRegistration elevator) {
+            latch.countDown();
+            return status;
+        }
+    };
+
+    ElevatorMonitor monitor = new ElevatorMonitor(registry, client);
+
+    try {
+        monitor.startMonitoring(1);
+
+        assertTrue(latch.await(5, TimeUnit.SECONDS));
     } finally {
         monitor.stopMonitoring();
     }

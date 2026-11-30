@@ -240,4 +240,48 @@ void shouldRejectMonitoringRestartAfterStop() {
     assertThrows(IllegalStateException.class,
             () -> monitor.startMonitoring(1));
 }
+@Test
+void shouldInterruptActiveMonitoring() throws InterruptedException {
+    ElevatorInfo status = new ElevatorInfo(
+            "A", 0, 0, Direction.NONE, DoorStatus.CLOSED, List.of());
+
+    ElevatorRegistry registry = new ElevatorRegistry();
+
+    registry.register(new ElevatorRegistration(
+            "A", URI.create("http://localhost:8101"), status));
+
+    CountDownLatch started = new CountDownLatch(1);
+    CountDownLatch interrupted = new CountDownLatch(1);
+    CountDownLatch release = new CountDownLatch(1);
+
+    ElevatorClient client = new ElevatorClient() {
+        @Override
+        public ElevatorInfo getStatus(ElevatorRegistration elevator)
+                throws InterruptedException {
+            started.countDown();
+
+            try {
+                release.await();
+                return status;
+            } catch (InterruptedException ex) {
+                interrupted.countDown();
+                throw ex;
+            }
+        }
+    };
+
+    ElevatorMonitor monitor = new ElevatorMonitor(registry, client);
+
+    try {
+        monitor.startMonitoring(1);
+        assertTrue(started.await(5, TimeUnit.SECONDS));
+
+        monitor.stopMonitoring();
+
+        assertTrue(interrupted.await(5, TimeUnit.SECONDS));
+    } finally {
+        release.countDown();
+        monitor.stopMonitoring();
+    }
+}
 }

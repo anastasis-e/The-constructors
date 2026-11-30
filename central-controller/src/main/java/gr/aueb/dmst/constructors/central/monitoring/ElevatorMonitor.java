@@ -26,6 +26,7 @@ public class ElevatorMonitor {
     private final ScheduledExecutorService scheduler =
         Executors.newSingleThreadScheduledExecutor();
     private boolean monitoringStarted = false;
+    private final Object lifecycleLock = new Object();
     public ElevatorMonitor(ElevatorRegistry registry,
             ElevatorClient client) {
         this.registry = Objects.requireNonNull(registry);
@@ -71,30 +72,40 @@ public class ElevatorMonitor {
 }
 public void checkAllElevators() throws InterruptedException {
     for (ElevatorRegistration elevator : registry.getAll()) {
+        if (Thread.currentThread().isInterrupted()) {
+            throw new InterruptedException("Monitoring interrupted");
+        }
+
         checkElevator(elevator);
     }
 }
-public synchronized void startMonitoring(long intervalSeconds) {
-    if (intervalSeconds <= 0) {
-        throw new IllegalArgumentException(
-                "Monitoring interval must be positive");
-    }
-    if (monitoringStarted || scheduler.isShutdown()) {
-    throw new IllegalStateException(
-            "Monitoring already started or stopped");
-}
-
-monitoringStarted = true;
-
-    scheduler.scheduleWithFixedDelay(() -> {
-        try {
-            checkAllElevators();
-        } catch (InterruptedException ex) {
-            Thread.currentThread().interrupt();
+public void startMonitoring(long intervalSeconds) {
+    synchronized (lifecycleLock) {
+        if (intervalSeconds <= 0) {
+            throw new IllegalArgumentException(
+                    "Monitoring interval must be positive");
         }
-    }, 0, intervalSeconds, TimeUnit.SECONDS);
+
+        if (monitoringStarted || scheduler.isShutdown()) {
+            throw new IllegalStateException(
+                    "Monitoring already started or stopped");
+        }
+
+        monitoringStarted = true;
+
+        scheduler.scheduleWithFixedDelay(() -> {
+            try {
+                checkAllElevators();
+            } catch (InterruptedException ex) {
+                Thread.currentThread().interrupt();
+                scheduler.shutdown();
+            }
+        }, 0, intervalSeconds, TimeUnit.SECONDS);
+    }
 }
-public synchronized void stopMonitoring() {
-    scheduler.shutdownNow();
+public void stopMonitoring() {
+    synchronized (lifecycleLock) {
+        scheduler.shutdownNow();
+    }
 }
 }

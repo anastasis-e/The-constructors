@@ -12,6 +12,9 @@ import gr.aueb.dmst.constructors.common.ElevatorRegistration;
 import java.io.IOException;
 import gr.aueb.dmst.constructors.common.ElevatorStatus;
 import gr.aueb.dmst.constructors.common.Direction;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 /**
  * Monitors the status and availability of registered elevators.
  */
@@ -20,7 +23,10 @@ public class ElevatorMonitor {
     private final ElevatorRegistry registry;
     private final ElevatorClient client;
     private final Set<String> communicationFailures = new HashSet<>();
-
+    private final ScheduledExecutorService scheduler =
+        Executors.newSingleThreadScheduledExecutor();
+    private boolean monitoringStarted = false;
+    private final Object lifecycleLock = new Object();
     public ElevatorMonitor(ElevatorRegistry registry,
             ElevatorClient client) {
         this.registry = Objects.requireNonNull(registry);
@@ -62,6 +68,44 @@ public class ElevatorMonitor {
                     elevator.elevatorId(),
                     ElevatorStatus.OUT_OF_SERVICE);
         }
+    }
+}
+public void checkAllElevators() throws InterruptedException {
+    for (ElevatorRegistration elevator : registry.getAll()) {
+        if (Thread.currentThread().isInterrupted()) {
+            throw new InterruptedException("Monitoring interrupted");
+        }
+
+        checkElevator(elevator);
+    }
+}
+public void startMonitoring(long intervalSeconds) {
+    synchronized (lifecycleLock) {
+        if (intervalSeconds <= 0) {
+            throw new IllegalArgumentException(
+                    "Monitoring interval must be positive");
+        }
+
+        if (monitoringStarted || scheduler.isShutdown()) {
+            throw new IllegalStateException(
+                    "Monitoring already started or stopped");
+        }
+
+        monitoringStarted = true;
+
+        scheduler.scheduleWithFixedDelay(() -> {
+            try {
+                checkAllElevators();
+            } catch (InterruptedException ex) {
+                Thread.currentThread().interrupt();
+                scheduler.shutdown();
+            }
+        }, 0, intervalSeconds, TimeUnit.SECONDS);
+    }
+}
+public void stopMonitoring() {
+    synchronized (lifecycleLock) {
+        scheduler.shutdownNow();
     }
 }
 }
